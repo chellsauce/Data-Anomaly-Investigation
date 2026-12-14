@@ -203,3 +203,31 @@ It's easier to further examine the data in a tabular form. This can be done by s
 
 ### Further Data Investigation with SQL
 
+This project run the SQL queries on AWS Athena platform for convenience, given that the creator already have an AWS account and S3 buckets available to use.
+
+Steps:
+1. Create an External Table
+2. Run checks:
+   a. stations with no measures
+   b. stations appearing on more than one page at the same limit
+   c. unusual units
+3. 
+```
+create external table stations_api (
+stationReference string,
+label string,
+lat double,
+lon double,
+status string,
+riverName string,
+page_limit int,
+page_offset int,
+measures array<struct<
+id:string, parameter:string, qualifier:string,
+period:int, unitName:string>>
+)
+
+row format serde 'org.openx.data.jsonserde.JsonSerDe'
+location 's3://sql-practice-with-jsonapi/data/';
+```
+
