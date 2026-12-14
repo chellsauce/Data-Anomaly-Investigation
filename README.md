@@ -203,15 +203,16 @@ It's easier to further examine the data in a tabular form. This can be done by s
 
 ### Further Data Investigation with SQL
 
-This project run the SQL queries on AWS Athena platform for convenience, given that the creator already have an AWS account and S3 buckets available to use.
+This project run the SQL queries on AWS Athena platform for convenience, given that the creator already have an AWS account and S3 buckets available to use. The pages were converted to JSON Lines (stations.jsonl, one station record per line), uploaded to S3, and exposed as an external table. Each row carries page_limit and page_offset, so overlapping pages can be separated.
 
 Steps:
-1. Create an External Table
-2. Run checks:
-   a. stations with no measures
-   b. stations appearing on more than one page at the same limit
-   c. unusual units
-3. 
+A. Create an External Table
+B. Run checks:
+   1. stations with no measures,
+   2. stations appearing on more than one page at the same limit,
+   3. unusual units.
+
+A. Create an External Table
 ```
 create external table stations_api (
 stationReference string,
@@ -228,6 +229,17 @@ period:int, unitName:string>>
 )
 
 row format serde 'org.openx.data.jsonserde.JsonSerDe'
-location 's3://sql-practice-with-jsonapi/data/';
+location '(s3 bucket directory)';
+```
+Since the limit 25, 50 and 100 runs read overlapping rows, every query below is filtered or grouped by `page_limit`.
+
+#### Check 1: Stations with no measures
+
+```
+select distinct stationReference
+from stations_api
+where cardinality(measures) = 0;
 ```
 
+Results:
+[Check-1_result]()
