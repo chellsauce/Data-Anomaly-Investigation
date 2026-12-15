@@ -24,7 +24,7 @@ print(r.status_code)
 
 This gave results `404`, which means the request resulted an error: the page was 'Not Found'. After some checks, it turned out that the error was in the url: 'https://environment.data.gov.uk/flood-monitoring/id/floods/id/stations', which does not exist based on the [Environmental Agency API reference](https://environment.data.gov.uk/flood-monitoring/doc/reference). 
 
-Then I resolved this issue by correcting the url.
+Then I resolved this issue by correcting the url. After correcting the url, I ran the code below:
 
 ```
 import requests
