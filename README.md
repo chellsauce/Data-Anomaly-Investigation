@@ -231,9 +231,12 @@ period:int, unitName:string>>
 )
 
 row format serde 'org.openx.data.jsonserde.JsonSerDe'
-location '(s3 bucket directory)';
+location 's3://sql-practice-with-jsonapi/data/';
 ```
-Since the limit 25, 50 and 100 runs read overlapping rows, every query below is filtered or grouped by `page_limit`.
+
+On the table creation queries above, I specified the location as my S3 bucket that holds the .jsonl file.
+
+Since the limit 25, 50 and 100 runs read overlapping rows, queries in Check 2, 3, and 4 are filtered or grouped by `page_limit`.
 
 #### Check 1: Stations with no measures
 
@@ -315,3 +318,6 @@ The cause of `---` is unresolved. It could be a placeholder, a duplicate registr
 
 ### Python files
 
+1. [Python file to fetch pages](files/fetch_pages_api.py) : Calls API & saves pages.json
+2. [Python file to analyse pages](files/analyse_json_from_API.py) : Loads the pages.json and run the checks
+3. [Python file to prepare for jsonl](files/prepare_jsonl.py) : Converts pages.json to JSON Lines format for SQL (AWS Athena)
