@@ -203,14 +203,15 @@ It's easier to further examine the data in a tabular form. This can be done by s
 
 ### Further Data Investigation with SQL
 
-This project run the SQL queries on AWS Athena platform for convenience, given that the creator already have an AWS account and S3 buckets available to use. The pages were converted to JSON Lines (stations.jsonl, one station record per line), uploaded to S3, and exposed as an external table. Each row carries page_limit and page_offset, so overlapping pages can be separated.
+This project run the SQL queries on AWS Athena platform for convenience, given that the creator already have an AWS account and S3 buckets available to use. The pages were converted to JSON Lines ([results.jsonl](results/results.jsonl), one station record per line), uploaded to S3, and exposed as an external table. Each row carries page_limit and page_offset, so overlapping pages can be separated.
 
 Steps:
 A. Create an External Table
 B. Run checks:
    1. stations with no measures,
    2. stations appearing on more than one page at the same limit,
-   3. unusual units.
+   3. "---" unit,
+   4. whether the "---" unit has a duplicate.
 
 A. Create an External Table
 ```
@@ -292,3 +293,21 @@ order by n_measures desc;
 Result:
 
 ![Check-4_result](images/check4-sql.png)
+
+The result image above was trimmed, you can check the [check-4 csv](results/check4-sibling_units.csv) for the full result.
+
+### Summary
+
+| Finding | Status |
+|---|---|
+| `_limit` counts rows, not stations | Confirmed |
+| A station can be split across pages (`L08015`) | Confirmed |
+| A station with no measures takes one row (`067027_TG 127`) | Confirmed |
+| `---` appears as a unit on 33 of 399 sampled measures, each with a real-unit sibling | Observed; cause not established |
+
+The cause of `---` is unresolved. It could be a placeholder, a duplicate registration or a data loading issue.
+
+### Limitations
+- The sample is rows 0 to 399 in the API's own order, not a random sample, so say "of the sampled measures" and never "of all measures".
+- This is a live beta API (version 0.9), so results may change. Add the date you collected the data.
+- Not investigated: mixed qualifiers, units such as V and m/s on level measures, and response times.
