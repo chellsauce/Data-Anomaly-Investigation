@@ -243,3 +243,45 @@ where cardinality(measures) = 0;
 
 Results:
 [Check-1_result]()
+
+#### Check 2: Stations on more than one page
+
+```
+select page_limit, 
+stationReference, 
+count (*) as pages_seen
+from stations_api
+group by 1, 2
+having count(*) > 1;
+```
+
+Results:
+[Check-2_result]()
+
+#### Check 3: Units
+
+```
+select m.parameter, m.qualifier, m.unitName, count(*) as n
+from stations_api
+cross join unnest(measures) as t(m)
+where page_limit = 100
+group by m.parameter, m.qualifier, m.unitName
+order by n desc;
+```
+
+Results:
+
+
+#### Check 4: Do the --- measures have a duplicate?
+
+```
+select stationreference, m.parameter, m.qualifier, m.period,
+       count(*) as n_measures,
+       array_agg(m.unitName) as units
+from stations_api
+cross join unnest(measures) as t(m)
+where page_limit = 100
+group by stationreference, m.parameter, m.qualifier, m.period
+having count(*) > 1 and bool_or(m.unitName = '---')
+order by n_measures desc;
+```
