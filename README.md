@@ -242,7 +242,8 @@ where cardinality(measures) = 0;
 ```
 
 Results:
-[Check-1_result]()
+
+![Check-1_result](images/check1-sql.png)
 
 #### Check 2: Stations on more than one page
 
@@ -256,7 +257,8 @@ having count(*) > 1;
 ```
 
 Results:
-[Check-2_result]()
+
+![Check-2_result](images/check2-sql.png)
 
 #### Check 3: Units
 
@@ -270,6 +272,8 @@ order by n desc;
 ```
 
 Results:
+
+![Check-3_result](images/check3-sql.png)
 
 
 #### Check 4: Do the --- measures have a duplicate?
@@ -285,3 +289,6 @@ group by stationreference, m.parameter, m.qualifier, m.period
 having count(*) > 1 and bool_or(m.unitName = '---')
 order by n_measures desc;
 ```
+Result:
+
+![Check-4_result](images/check4-sql.png)
