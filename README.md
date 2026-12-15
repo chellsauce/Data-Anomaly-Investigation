@@ -2,10 +2,10 @@
 #### A short project of data anomaly inspection, with Python to get the data through API, and SQL to manage and analyse the data.
 
 ## Purpose
-This project is to inspect if there are any unusual characters, elements, or consistencies of data retrieved using API; in this case we connected to the Environment Agency flood monitoring. We call this activity 'API call', it is a request from an application, usually made by a client, to the systems (API) endpoint, in order to fetch data. API, which stands for Application Programming Interface, lets us gain or exchange information, by triggering some response.
+This project is to inspect if there are any unusual characters, elements, or inconsistencies of data retrieved using API; in this case we connected to the Environment Agency flood monitoring. We call this activity 'API call', it is a request made by a client to the systems endpoint, in order to fetch data. With this, API (Application Programming Interface), lets us gain or exchange information by triggering some response.
 
 ## Methods
-As mentioned above, this project incorporates Python 'requests' library. This library is specified for accessing a system's API by sending a request that contains specified parameters, such as timeout, limit, and offset. Timeout is how long the request waits for a response before giving up, limit is how many rows the result would be from each API call, and offset is where the page starts.
+As mentioned above, this project incorporates Python 'requests' library. This library is specified for accessing a system's API by sending a request that contains specified parameters, such as timeout, limit, and offset. Timeout is how long the request waits for a response before stopping, limit is how many rows the result would be from each API call, and offset is where the page starts.
 
 ## Execution
 
@@ -117,6 +117,7 @@ for row in fetch_data:
 ```
 
 Results:
+
 `{'limit': 25, 'stations': 20, 'measures': 25}`
 
 `{'limit': 50, 'stations': 34, 'measures': 50}`
@@ -125,7 +126,7 @@ Results:
 
 From this result, we found out that the limit applies to rows of measures and not stations. But still, the last result (99) was less than the parameter (100), which needs another investigation.
 
-### 4. Paging with `_offset`
+### 4. Pagination with `_offset`
 
 Parameter `_offset` is about how many rows to skip before the page starts, similar to OFFSET argument on SQL. With this `_offset` argument, we can look for measures in each page, duplicates of stations or measures, and if there is still unexplained anomaly. I paged through the first four pages at limits 25, 50 and 100, counting the measures on each page and tracking which stations appeared on more than one page.
 
@@ -184,7 +185,7 @@ Also, a station split across pages. L08015 appeared on two pages at limits 25 an
 50 ['L08015-level-stage-i-15_min----']
 ```
 
-The first number of each line is the offset parameter, the argument inside '' is the measure, and the unit is the last character in the measure (m and ----). These measurements come from same station (L08015).
+The first number of each line is the offset parameter, the argument inside '' is the measure, and each measure ID ends with its unit, which is stored in `unitName` field (m and ---). These measurements come from same station (L08015).
 
 This was done with a different check:
 
@@ -311,3 +312,6 @@ The cause of `---` is unresolved. It could be a placeholder, a duplicate registr
 - The sample is rows 0 to 399 in the API's own order, not a random sample, so say "of the sampled measures" and never "of all measures".
 - This is a live beta API (version 0.9), so results may change. Add the date you collected the data.
 - Not investigated: mixed qualifiers, units such as V and m/s on level measures, and response times.
+
+### Python files
+
