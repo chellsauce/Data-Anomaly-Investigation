@@ -143,7 +143,6 @@ for limit in (25, 50, 100):
             for s in items
         )
 ```
-You can see the full script in fetch_pages.py[]
 
 Here are the results of each _offset and _limit:
 
